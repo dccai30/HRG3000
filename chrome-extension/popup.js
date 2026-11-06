@@ -200,17 +200,6 @@ optionsLink.addEventListener("click", (event) => {
   chrome.runtime.openOptionsPage();
 });
 
-document.querySelector("#garden").addEventListener("click", async (event) => {
-  event.preventDefault();
-  const url = event.currentTarget.getAttribute("href");
-  try {
-    await chrome.tabs.create({ url });
-  } catch (error) {
-    console.error(error);
-    setStatus("Chrome blocked the local garden. On chrome://extensions, open UnderOverWhelm and turn on Allow access to file URLs.", true);
-  }
-});
-
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !Object.prototype.hasOwnProperty.call(changes, VAULT_STORAGE_KEY)) {
     return;
