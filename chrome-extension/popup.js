@@ -201,7 +201,7 @@ optionsLink.addEventListener("click", (event) => {
 });
 
 const GARDEN_FILE =
-  "file:///Users/w26021198/Developer/Liminal_Layer/main%20site%20media/underoverwhelm2%202.html#garden";
+  "file:///Users/w26021198/Developer/Liminal_Layer/main%20site%20media/garden_demo.html";
 
 document.querySelector("#garden").addEventListener("click", async () => {
   try {
