@@ -1,4 +1,4 @@
-# Bookmark Vault
+# UnderOverWhelm
 
 A Chrome extension for pages you want to come back to. It stores the title, address, and site of each page in `chrome.storage.local`. There is no account, no server, and no sync. The list lives only in the browser profile where you installed it.
 
@@ -13,7 +13,7 @@ Only `http` and `https` addresses are accepted. Chrome pages, the new tab page, 
 3. Click **Load unpacked**.
 4. Select the `chrome-extension` folder (the folder that contains this file and `manifest.json`, not a parent folder).
 
-Pin **Bookmark Vault** from the puzzle-piece menu if the toolbar icon is hidden.
+Pin **UnderOverWhelm** from the puzzle-piece menu if the toolbar icon is hidden.
 
 ## Keep a page
 

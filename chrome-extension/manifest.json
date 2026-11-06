@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Bookmark Vault",
-  "version": "1.0.0",
-  "description": "Keep web pages you want to come back to. Stored only in this browser profile.",
+  "name": "UnderOverWhelm",
+  "version": "1.0.1",
+  "description": "Keep web pages in the UnderOverWhelm vault. Stored only in this browser profile.",
   "permissions": ["storage", "activeTab", "contextMenus"],
   "action": {
-    "default_title": "Bookmark Vault",
+    "default_title": "UnderOverWhelm",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

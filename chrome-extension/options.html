@@ -1,35 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bookmark Vault</title>
+    <title>UnderOverWhelm</title>
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
-    <main>
-      <p class="eyebrow">Bookmark Vault</p>
-      <h1 id="count">Reading the vault…</h1>
-      <p class="lede" id="lede">Pages kept in this browser profile.</p>
-      <p>
-        Saved pages stay on this computer, in this Chrome profile. Bookmark Vault
-        does not upload them and does not have an account. Removing the extension,
-        or clearing its stored data, empties the vault.
-      </p>
-      <h2>Ways to keep a page</h2>
-      <ul>
-        <li>Open the toolbar popup and choose “Keep this page”.</li>
-        <li>Right-click a web page and choose “Save page to vault”.</li>
-        <li>
-          Press Alt+Shift+V. If that shortcut is already taken, choose another at
-          chrome://extensions/shortcuts.
-        </li>
-      </ul>
-      <p class="note">
-        Only http and https addresses are stored. Chrome’s own pages, the new tab
-        page, and other internal addresses are declined.
-      </p>
-    </main>
+    <div class="desktop">
+      <div class="window">
+        <div class="titlebar">
+          <span class="t">UnderOverWhelm — Vault</span>
+          <span class="ctl" aria-hidden="true"><span>_</span><span>□</span><span>✕</span></span>
+        </div>
+        <div class="menubar" aria-hidden="true">
+          <span><u>F</u>ile</span><span><u>A</u>ctions</span><span><u>H</u>elp</span>
+        </div>
+
+        <main class="frame">
+          <p class="eyebrow">UnderOverWhelm</p>
+          <h1 id="count">Reading the vault…</h1>
+          <p class="lede" id="lede">Pages kept in this browser profile.</p>
+          <p>
+            Saved pages stay on this computer, in this Chrome profile. The vault
+            does not upload them and does not have an account. Removing the
+            extension, or clearing its stored data, empties the vault.
+          </p>
+          <h2>Ways to keep a page</h2>
+          <ul>
+            <li>Open the toolbar popup and choose “Keep this page”.</li>
+            <li>Right-click a web page and choose “Save page to vault”.</li>
+            <li>
+              Press Alt+Shift+V. If that shortcut is already taken, choose another
+              at chrome://extensions/shortcuts.
+            </li>
+          </ul>
+          <p class="note">
+            Only http and https addresses are stored. Chrome’s own pages, the new
+            tab page, and other internal addresses are declined.
+          </p>
+        </main>
+
+        <div class="statusbar">
+          <p>Stored in this browser only.</p>
+          <p>UnderOverWhelm</p>
+        </div>
+      </div>
+    </div>
     <script src="vault.js"></script>
     <script src="options.js"></script>
   </body>

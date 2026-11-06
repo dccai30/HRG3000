@@ -1,44 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bookmark Vault</title>
+    <title>UnderOverWhelm</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header>
-      <div>
-        <h1>Bookmark Vault</h1>
-        <p id="count" class="count">Reading the vault…</p>
+    <div class="desktop">
+      <div class="window">
+        <div class="titlebar">
+          <span class="t">UnderOverWhelm — Vault</span>
+          <span class="ctl" aria-hidden="true"><span>_</span><span>□</span><span>✕</span></span>
+        </div>
+        <div class="menubar" aria-hidden="true">
+          <span><u>F</u>ile</span><span><u>A</u>ctions</span><span><u>H</u>elp</span>
+        </div>
+
+        <section class="current" aria-label="Current page">
+          <p id="current-host" class="host">This tab</p>
+          <p id="current-title" class="title">Looking up the page…</p>
+          <button id="save" type="button" class="save" disabled>Keep this page</button>
+          <p id="status" class="status" role="status"></p>
+        </section>
+
+        <div class="search-row">
+          <label for="search">Search</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="Title or site"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="frame">
+          <p id="empty" class="empty" hidden></p>
+          <ul id="list" class="list"></ul>
+        </div>
+
+        <div class="statusbar">
+          <p id="count" class="count">Reading the vault…</p>
+          <p><a id="options" href="options.html">How many are kept</a></p>
+        </div>
       </div>
-    </header>
-
-    <section class="current" aria-label="Current page">
-      <p id="current-host" class="host">This tab</p>
-      <p id="current-title" class="title">Looking up the page…</p>
-      <button id="save" type="button" class="save" disabled>Keep this page</button>
-      <p id="status" class="status" role="status"></p>
-    </section>
-
-    <div class="search-row">
-      <label for="search">Search</label>
-      <input
-        id="search"
-        type="search"
-        placeholder="Title or site"
-        autocomplete="off"
-        spellcheck="false"
-      />
     </div>
-
-    <p id="empty" class="empty" hidden></p>
-    <ul id="list" class="list"></ul>
-
-    <footer>
-      <span>Stored in this browser only.</span>
-      <a id="options" href="options.html">How many are kept</a>
-    </footer>
 
     <script src="vault.js"></script>
     <script src="popup.js"></script>

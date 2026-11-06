@@ -1,10 +1,17 @@
 :root {
   color-scheme: light;
-  --desk: #e6e0d4;
-  --paper: #f4f0e6;
-  --ink: #1c1915;
-  --ink-soft: #5e584e;
-  --line: #d5cec1;
+  --face: #c0c0c0;
+  --hi: #ffffff;
+  --light: #dfdfdf;
+  --lo: #808080;
+  --dk: #404040;
+  --title-a: #2b1670;
+  --title-b: #a9abff;
+  --purple: #4b24b8;
+  --purple-soft: #8a8cff;
+  --sky: #7d9be6;
+  --shell: Tahoma, Verdana, "Segoe UI", system-ui, sans-serif;
+  --display: Impact, Haettenschweiler, "Arial Black", sans-serif;
 }
 
 * {
@@ -18,55 +25,116 @@ body {
 
 body {
   min-height: 100vh;
-  background: var(--desk);
-  color: var(--ink);
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  background: var(--sky);
+  color: #000;
+  font-family: var(--shell);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-main {
-  max-width: 640px;
-  margin: 48px auto;
-  padding: 36px 40px 42px;
-  background: var(--paper);
-  border: 1px solid #cfc6b6;
+.desktop {
+  padding: 16px;
+}
+
+.window {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 3px;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+  box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--light), 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 3px 3px 6px;
+  color: #fff;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--title-a), #6b4fd8 60%, var(--title-b));
+}
+
+.titlebar .t {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titlebar .ctl {
+  display: flex;
+  gap: 2px;
+}
+
+.titlebar .ctl span {
+  width: 18px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--face);
+  color: #000;
+  font-size: 11px;
+  line-height: 1;
+  border: 1px solid;
+  border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+}
+
+.menubar {
+  display: flex;
+  gap: 2px;
+  padding: 1px 2px;
+}
+
+.menubar span {
+  padding: 2px 8px;
+}
+
+.frame {
+  background: #fff;
+  padding: 18px 20px 22px;
+  border: 2px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  box-shadow: inset 1px 1px var(--dk), inset -1px -1px var(--light);
 }
 
 .eyebrow {
-  margin: 0;
-  color: var(--ink-soft);
-  font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  margin: 0 0 4px;
+  font-weight: 700;
+  color: var(--dk);
+  font-size: 13px;
 }
 
 h1 {
-  margin: 10px 0 0;
-  font-size: 40px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 42px;
+  line-height: 1.05;
+  color: var(--purple);
+  text-shadow: 3px 3px 0 var(--purple-soft);
+}
+
+h2 {
+  margin: 22px 0 8px;
+  font-size: 15px;
 }
 
 .lede,
 p,
 li {
-  font-size: 17px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .lede {
-  margin: 12px 0 0;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--ink);
-  color: var(--ink-soft);
-}
-
-h2 {
-  margin: 28px 0 8px;
-  font-size: 18px;
-  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--dk);
 }
 
 ul {
@@ -78,21 +146,30 @@ li + li {
   margin-top: 6px;
 }
 
-a {
-  color: inherit;
+.note {
+  margin-top: 18px;
+  color: var(--dk);
 }
 
-.note {
-  margin-top: 22px;
-  color: var(--ink-soft);
+.statusbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+}
+
+.statusbar p {
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid;
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+}
+
+:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
 }
 
 @media (max-width: 720px) {
-  main {
-    margin: 0;
-    padding: 28px 20px 36px;
-  }
-
   h1 {
     font-size: 32px;
   }
