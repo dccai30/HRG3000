@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UnderOverWhelm",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Keep web pages in the UnderOverWhelm vault. Stored only in this browser profile.",
   "permissions": ["storage", "activeTab", "contextMenus"],
   "action": {
