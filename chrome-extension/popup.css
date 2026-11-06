@@ -261,11 +261,14 @@ input[type="search"]::-webkit-search-cancel-button {
 .garden {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 3px 8px 3px 3px;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 10px 4px 4px;
   color: #000;
   font-weight: 700;
-  text-decoration: none;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
   background: var(--face);
   border: 2px solid;
   border-color: var(--hi) var(--dk) var(--dk) var(--hi);
@@ -279,8 +282,8 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 .garden img {
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   object-fit: cover;
   image-rendering: pixelated;
   background: #3a9d3a;

@@ -200,6 +200,18 @@ optionsLink.addEventListener("click", (event) => {
   chrome.runtime.openOptionsPage();
 });
 
+const GARDEN_FILE =
+  "file:///Users/w26021198/Developer/Liminal_Layer/main%20site%20media/underoverwhelm2%202.html#garden";
+
+document.querySelector("#garden").addEventListener("click", async () => {
+  try {
+    await chrome.tabs.create({ url: GARDEN_FILE });
+  } catch (error) {
+    console.error(error);
+    setStatus("Chrome blocked the local garden. On chrome://extensions, open UnderOverWhelm and turn on Allow access to file URLs.", true);
+  }
+});
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !Object.prototype.hasOwnProperty.call(changes, VAULT_STORAGE_KEY)) {
     return;
