@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UnderOverWhelm</title>
+<style>
+:root{
+  color-scheme: light;
+
+  /* ---- window shell (Napster / Windows 9x) ---- */
+  --face:#c0c0c0;                 /* classic window grey */
+  --hi:#ffffff; --light:#dfdfdf;  /* bevel: lit edges */
+  --lo:#808080; --dk:#404040;     /* bevel: shaded edges */
+  --title-a:#2b1670; --title-b:#a9abff;   /* title bar gradient, from the logo's purple */
+  --purple:#4b24b8; --purple-soft:#8a8cff; /* logo purple + its periwinkle drop shadow */
+  --sky:#7d9be6;
+  --focus:#4b24b8;
+
+  /* ---- type: system fonts of the era, no web fonts ---- */
+  --shell:Tahoma,Verdana,'Segoe UI',system-ui,sans-serif;
+  --display:Impact,Haettenschweiler,'Arial Black','Arial Narrow Bold',sans-serif;
+
+  /* ---- visit colours (flat, saturated, like old sticker labels) ---- */
+  --t-pause:#7fe0d0; --t-look:#ffe066; --t-dig:#ff8fd0; --t-tidy:#a9abff;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* desktop wallpaper: a procedural cloud sky, like the 3D-walkthrough screenshots */
+body{margin:0;color:#000;font-family:var(--shell);font-size:13px;line-height:1.4;
+  background-color:var(--sky);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.6 -1'/%3E%3C/filter%3E%3Crect width='900' height='600' filter='url(%23c)'/%3E%3C/svg%3E");
+  background-size:900px 600px;background-attachment:fixed}
+
+/* ================= Napster-style shell ================= */
+.desktop{padding:16px clamp(8px,2vw,24px);padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+.window{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:4px;padding:3px;
+  min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px);
+  background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);
+  box-shadow:inset -1px -1px var(--lo),inset 1px 1px var(--light),4px 4px 0 rgba(0,0,0,.35)}
+
+.sunken{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px var(--dk),inset -1px -1px var(--light)}
+.sunken-thin{border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+
+.titlebar{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 6px;color:#fff;font-weight:700;
+  background:linear-gradient(90deg,var(--title-a),#6b4fd8 60%,var(--title-b))}
+.titlebar .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.titlebar .ctl{display:flex;gap:2px}
+.titlebar .ctl span{width:18px;height:16px;display:grid;place-items:center;background:var(--face);color:#000;font-size:11px;line-height:1;
+  border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi)}
+.menubar{display:flex;gap:2px;padding:1px 2px}
+.menubar span{padding:2px 8px}
+
+.banner{background:#fff;padding:10px 12px;display:flex;justify-content:center}
+.banner img{display:block;height:clamp(38px,7vw,70px);width:auto;max-width:100%}
+
+.navrow{display:flex;gap:4px;padding:2px 0;overflow-x:auto}
+.navbtn{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+  font:13px/1 var(--shell);color:#000;background:var(--face);cursor:pointer;padding:9px 10px;
+  border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px var(--light)}
+.navbtn .ico{font-size:16px;line-height:1}
+.navbtn[aria-current="page"]{background:#e9e9e9;font-weight:700;
+  border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px var(--lo);padding:10px 9px 8px 11px}
+
+.panes{display:flex;flex-direction:column;gap:4px;flex:1 0 auto}
+.frame{background:#fff;color:#000;font-family:var(--shell);font-size:14px;line-height:1.45;padding:clamp(12px,2vw,20px)}
+.frame--top{height:clamp(340px,54vh,580px);overflow:auto}   /* scrolls, like Napster's list */
+.frame--bottom{flex:1 0 auto}                                  /* grows so the whole lawn stays visible */
+
+.strip{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 36px;padding:5px 8px;margin:0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.btn{font:13px/1 var(--shell);color:#000;background:var(--face);cursor:pointer;padding:10px 14px;
+  border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px var(--light)}
+.btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px var(--lo);padding:11px 13px 9px 15px}
+.statusbar{display:grid;grid-template-columns:3fr 2fr 2fr;gap:4px}
+.statusbar p{margin:0;padding:3px 8px;min-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ================= inside the frames ================= */
+/* headings borrow the logo's hard purple drop shadow */
+h1,.sect{font-family:var(--display);font-weight:400;font-style:italic;color:var(--purple);text-shadow:3px 3px 0 var(--purple-soft);margin:0 0 8px;line-height:1.05}
+h1{font-size:clamp(34px,5vw,50px)}
+.sect{font-size:clamp(28px,4vw,40px)}
+.eyebrow{margin:0 0 4px;font-weight:700;color:var(--dk);font-size:13px}
+.lede{margin:0;color:var(--dk);max-width:62ch;font-size:14px}
+.sectnote{color:var(--dk);margin:0 0 12px}
+
+/* "End a visit": a grey dialog group box */
+.try{margin:16px 0 20px;background:var(--face);padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:18px;align-items:start;
+  border:1px solid var(--lo);box-shadow:1px 1px 0 var(--hi),inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo)}
+.try h2{font:700 15px var(--shell);margin:0 0 2px}
+.try .note{margin:0 0 12px;color:var(--dk);font-size:12px}
+.group-label{font-weight:700;margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip,.mini{font:13px/1 var(--shell);color:#000;background:var(--face);cursor:pointer;padding:8px 12px;
+  border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px var(--light)}
+.chip[aria-pressed="true"],.mini[aria-pressed="true"],.mini.on{background:#e9e9e9;font-weight:700;
+  border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px var(--lo)}
+.mini{padding:6px 10px}
+.range{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+output{font:700 20px/1 'Courier New',monospace;color:#39ff14;background:#000;display:inline-block;padding:6px 12px;min-width:92px;
+  border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.demo-row{align-items:baseline;gap:8px;margin-top:12px;font-size:12px}
+.quiet{background:none;border:0;color:#0000ee;text-decoration:underline;cursor:pointer;font-size:12px;padding:2px}
+span.quiet{color:var(--dk);text-decoration:none;cursor:default}
+
+/* sprite thumbnails sit on a tile of the lawn texture */
+.thumb{background:var(--lawn) 0 0/96px 96px;image-rendering:pixelated;
+  border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.thumb svg{width:100%;height:auto;display:block}
+svg image,.spr{image-rendering:pixelated}
+.preview{width:170px}
+
+/* pressed sprigs: plant-catalogue tiles */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px;padding-top:2px}
+.spec,.tcard{background:var(--face);padding:6px;
+  border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo)}
+.cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-top:6px}
+.cap .name,.tcard .name{font-weight:700;font-size:14px}
+.cap .latin{font-style:italic;color:var(--dk);font-size:12px;width:100%}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--dk)}
+.tag{display:inline-block;padding:1px 7px;border:1px solid #000;font-weight:700;font-size:11px;color:#000}
+.empty{grid-column:1/-1;padding:24px;text-align:center;color:var(--dk)}
+
+/* waiting to be planted */
+.tray{margin:0 0 14px}
+.tray h2{font:700 15px var(--shell);margin:0}
+.trayrow{display:flex;gap:10px;overflow-x:auto;padding:8px 2px}
+.tcard{flex:0 0 150px}
+.tcard .name{margin:6px 0}
+.tcard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.styles{display:flex;gap:6px;margin:0 0 10px}
+.hint{margin:0 0 8px;min-height:1.4em;color:var(--purple);font-weight:700}
+
+/* the lawn */
+.bedwrap{position:relative}
+svg.bed{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+svg.bed.placing{cursor:crosshair}
+.plant{cursor:grab;touch-action:none;outline:none}
+.plant:active{cursor:grabbing}
+.plant .ring{fill:none;stroke:#000;stroke-width:2;stroke-dasharray:4 4;opacity:0}
+.plant .ring.w{stroke:#fff;stroke-dashoffset:4}
+.plant.sel .ring,.plant:focus-visible .ring{opacity:1}
+.rule text{font:10px var(--shell);fill:#000}
+.selbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;min-height:38px;color:var(--dk)}
+.selbar strong{color:#000}
+
+/* a new sprig pops in, in steps, like a low-frame-rate sprite */
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .5s steps(5) both}
+
+@media (max-width:720px){
+  .try{grid-template-columns:1fr}
+  .preview{order:-1;width:130px}
+  .frame--top{height:auto;max-height:70vh}
+  .actions,.statusbar{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  .pop{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="desktop">
+  <div class="window">
+
+    <!-- decorative window furniture: hidden from screen readers -->
+    <div class="titlebar" aria-hidden="true">
+      <span>🌿</span><span class="t">UnderOverWhelm</span>
+      <span class="ctl"><span>_</span><span>□</span><span>✕</span></span>
+    </div>
+    <div class="menubar" aria-hidden="true"><span><u>F</u>ile</span><span><u>A</u>ctions</span><span><u>H</u>elp</span></div>
+
+    <!-- logo banner -->
+    <header class="banner sunken">
+      <img src="underoverwhelm-logo.png" width="1200" height="191" alt="UnderOverWhelm">
+    </header>
+
+    <!-- tab row: your five pages -->
+    <nav class="navrow" aria-label="Main">
+      <button class="navbtn" type="button" data-label="Check in"><span class="ico" aria-hidden="true">🙂</span>Check in</button>
+      <button class="navbtn" type="button" data-label="My saved posts"><span class="ico" aria-hidden="true">📌</span>My saved posts</button>
+      <button class="navbtn" type="button" data-label="My world"><span class="ico" aria-hidden="true">🌍</span>My world</button>
+      <button class="navbtn" type="button" data-label="My garden" aria-current="page"><span class="ico" aria-hidden="true">🌿</span>My garden</button>
+      <button class="navbtn" type="button" data-label="Make it yours"><span class="ico" aria-hidden="true">🎨</span>Make it yours</button>
+    </nav>
+
+    <main class="panes">
+
+      <!-- ============ FRAME 1 (top white box): pressed sprigs ============ -->
+      <section class="frame frame--top sunken" aria-label="Pressed sprigs" tabindex="0">
+        <p class="eyebrow" id="when"></p>
+        <h1>The garden</h1>
+        <p class="lede">Each visit leaves a sprig behind. They’re kept here, in the order they arrived.</p>
+
+        <section class="try" aria-labelledby="try-h">
+          <div>
+            <h2 id="try-h">End a visit</h2>
+            <p class="note">Prototype stand-in. In Offload, this would happen quietly when a visit finishes.</p>
+
+            <p class="group-label" id="vl">Kind of visit</p>
+            <div class="chips" id="visits" role="group" aria-labelledby="vl"></div>
+
+            <p class="group-label" id="tl">Time offloaded</p>
+            <div class="range"><output id="total" aria-labelledby="tl">0 min</output></div>
+
+            <div class="row demo-row">
+              <span class="quiet">Demo: come back after</span>
+              <button class="quiet" data-away="15" type="button">15 min</button>
+              <button class="quiet" data-away="180" type="button">3 hours</button>
+              <button class="quiet" data-away="2880" type="button">2 days</button>
+            </div>
+          </div>
+          <div class="preview" id="preview" aria-hidden="true"></div>
+        </section>
+
+        <section aria-label="Pressed sprigs list">
+          <div class="grid" id="grid"></div>
+        </section>
+      </section>
+
+      <!-- ============ FRAME 2 (bottom white box): the lawn ============ -->
+      <section class="frame frame--bottom sunken" id="gardenView" aria-label="The garden">
+        <h2 class="sect" id="garden">Out in the garden</h2>
+        <p class="sectnote">Plant what you’ve pressed wherever it suits, and move things around whenever you like.</p>
+        <div class="tray" id="tray" hidden></div>
+        <p class="hint" id="hint" role="status"></p>
+        <div class="styles" role="group" aria-label="Garden style">
+          <button class="mini" type="button" data-style="scene" aria-pressed="true">Garden plan</button>
+          <button class="mini" type="button" data-style="bed" aria-pressed="false">Plain lawn</button>
+        </div>
+        <div class="bedwrap"><svg class="bed" id="bed" viewBox="0 0 1000 540" role="group" aria-label="Garden lawn"></svg></div>
+        <div class="selbar" id="selbar"></div>
+      </section>
+
+    </main>
+
+    <!-- counts strip (Napster's "Concurrent Downloads" line) -->
+    <p class="strip sunken-thin" id="counts"></p>
+
+    <!-- two wide buttons (Napster's "Clear Finished" / "Cancel") -->
+    <div class="actions">
+      <button class="btn" id="demo" type="button">Add one of every herb (demo)</button>
+      <button class="btn" id="clear" type="button">Clear the garden</button>
+    </div>
+
+    <!-- bottom status bar: messages | running total | pointer position on the lawn -->
+    <footer class="statusbar">
+      <p class="sunken-thin" id="status" role="status" aria-live="polite">For help, press F1. (Not really. Drag a plant to move it.)</p>
+      <p class="sunken-thin" id="stat2"></p>
+      <p class="sunken-thin" id="coords">x= —&nbsp;&nbsp;y= —</p>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+/* ---------- data ---------- */
+const VISITS = {
+  pause:{label:'Just a pause',    tag:'Pause point',       col:'--t-pause', species:['lavender','chamomile']},
+  look: {label:'A gentle look',   tag:'Learning point',    col:'--t-look',  species:['sage','parsley']},
+  dig:  {label:'Dig in properly', tag:'Questioning point', col:'--t-dig',   species:['rosemary','thyme','dill']},
+  tidy: {label:'Have a tidy',     tag:'Sorting point',     col:'--t-tidy',  species:['mint','chives']},
+  away: {label:'Time away',       tag:'Time away',         col:'--t-pause', species:['lavender','chamomile','sage','parsley','rosemary','thyme','dill','mint','chives']}
+};
+const SPECIES = {
+  lavender: {name:'Lavender',  latin:'Lavandula'},
+  chamomile:{name:'Chamomile', latin:'Matricaria chamomilla'},
+  sage:     {name:'Sage',      latin:'Salvia officinalis'},
+  parsley:  {name:'Parsley',   latin:'Petroselinum crispum'},
+  rosemary: {name:'Rosemary',  latin:'Salvia rosmarinus'},
+  thyme:    {name:'Thyme',     latin:'Thymus vulgaris'},
+  dill:     {name:'Dill',      latin:'Anethum graveolens'},
+  mint:     {name:'Mint',      latin:'Mentha'},
+  chives:   {name:'Chives',    latin:'Allium schoenoprasum'}
+};
+const KEY = 'offload-garden-v2';
+const K = 1.0;                                    /* plant scale inside the lawn */
+const BOUNDS = {x0:110,x1:920,y0:70,y1:500};       /* where a plant's centre may go */
+
+/* continuous mapping: minutes -> 0..1 fullness (no thresholds, nothing is withheld) */
+const sizeFor = (m, kind) => kind==='away'
+  ? 0.12 + 0.88 * (1 - Math.exp(-(Math.max(10, m) - 10) / 120))   /* 10 min away = small, ~8 h = full */
+  : 0.12 + 0.88 * (1 - Math.exp(-(Math.max(1, m) - 1) / 5.5));
+
+/* ---------- seeded random numbers: the same seed always gives the same plant ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* a tiny hash: the same (x, y, seed) always gives the same number between 0 and 1 */
+function hash(x,y,s){let a=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,2147483647))|0;a=Math.imul(a^(a>>>13),1274126177);return((a^(a>>>16))>>>0)/4294967296}
+
+/* ---------- pixel sprites ----------
+   Each plant is a bush seen from above, painted pixel by pixel onto a tiny canvas,
+   squeezed into 5 tones with an ordered (Bayer) dither, like a 256-colour bitmap. */
+const PX = 3;                       /* one sprite pixel = 3 units on the lawn */
+const RMAX = 22;                    /* biggest bush radius, in sprite pixels */
+const SPR = RMAX*2 + 4;             /* sprite canvas is SPR x SPR pixels */
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const hex = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+
+/* g = five greens (dark to light), f = flower colours, st = flower shape, fd = how flowery */
+const PAL = {
+  lavender: {g:['#1d4f3a','#2d6b4c','#3f8a5e','#5aa87a','#86c79c'], f:['#6a3fd0','#9a72f0','#c4a8ff'], st:'dot',   fd:1.0},
+  chamomile:{g:['#245a1e','#357a2a','#48a038','#66c04e','#8ee06e'], f:['#ffffff','#ffe848'],            st:'daisy', fd:.8},
+  sage:     {g:['#3a5a4a','#587a68','#7a9a88','#9bb8a6','#c0d6c6'], f:['#b8a0e8'],                      st:'dot',   fd:.3},
+  parsley:  {g:['#0f5a14','#1b7a22','#2a9c30','#44c040','#7ae25a'], f:['#d8f070'],                      st:'dot',   fd:.15},
+  rosemary: {g:['#1a4a2a','#26663a','#34834a','#4a9f5e','#6cbc7c'], f:['#6fa0ff','#a8c4ff'],            st:'dot',   fd:.5},
+  thyme:    {g:['#6a1408','#9a2a10','#c8461a','#e8742a','#ffa850'], f:['#ff8fc0','#ffc0dc'],            st:'dot',   fd:.4},
+  dill:     {g:['#4a6a10','#6a8c1a','#8cae28','#b0cc3e','#d6e868'], f:['#ffe848','#fff6a0'],            st:'pom',   fd:.7},
+  mint:     {g:['#0a6a3a','#12904c','#1fb862','#3fdc80','#7af0a8'], f:['#d0b0ff'],                      st:'dot',   fd:.25},
+  chives:   {g:['#1a5a24','#2a7a34','#3c9c48','#58bc62','#82d88a'], f:['#b45cf0','#d898ff'],            st:'pom',   fd:1.0}
+};
+for(const p of Object.values(PAL)){p.gr=p.g.map(hex);p.fr=p.f.map(hex)}
+
+const spriteCache = new Map();
+function sprite(species, seed, s){
+  const key = species+'|'+seed+'|'+s.toFixed(2);
+  if(spriteCache.has(key)) return spriteCache.get(key);
+
+  const pal = PAL[species], r = Math.round(8 + 14*s), c = SPR/2, R = rng(seed*31+7);
+  const cv = document.createElement('canvas'); cv.width = cv.height = SPR;
+  const g = cv.getContext('2d'), img = g.createImageData(SPR,SPR), d = img.data;
+  const put = (x,y,rgb,a=255)=>{ if(x<0||y<0||x>=SPR||y>=SPR) return; const i=(y*SPR+x)*4; d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=a };
+
+  /* a lumpy outline: three sine waves with random phases */
+  const ph=[R()*6.28,R()*6.28,R()*6.28];
+  const edge = a => 1 + .07*Math.sin(2*a+ph[0]) + .05*Math.sin(3*a+ph[1]) + .03*Math.sin(5*a+ph[2]);
+  const limAt = (dx,dy) => r*edge(Math.atan2(dy,dx));
+  const inside = (dx,dy) => Math.hypot(dx,dy) < limAt(dx,dy);
+
+  for(let y=0;y<SPR;y++) for(let x=0;x<SPR;x++){
+    const dx=x+.5-c, dy=y+.5-c, dist=Math.hypot(dx,dy), lim=limAt(dx,dy);
+    if(dist<lim){
+      /* light from the top-left, darker toward the rim, plus a little leafy noise */
+      let t = .62 + .38*(-(dx*.55+dy*.65)/lim);
+      t -= .30*Math.pow(dist/lim,3);
+      t += (hash(x>>1,y>>1,seed)-.5)*.28;
+      const v = Math.min(1,Math.max(0,t))*4;
+      let lvl = Math.floor(v);
+      if(v-lvl > (BAYER[y&3][x&3]+.5)/16) lvl++;
+      lvl = Math.min(4,lvl);
+      if(dist > lim-1.2) lvl = 0;                      /* crisp dark outline */
+      put(x,y,pal.gr[lvl]);
+    }else if(inside(dx-2,dy-2)){
+      put(x,y,[0,0,0],70);                              /* soft shadow, down and to the right */
+    }
+  }
+
+  /* flowers, scattered inside the bush */
+  const nF = Math.round(pal.fd*(3+s*18));
+  for(let i=0;i<nF;i++){
+    let fx,fy,tries=0;
+    do{ fx=(R()-.5)*2*r; fy=(R()-.5)*2*r; tries++ }while(Math.hypot(fx,fy)>r*.8 && tries<20);
+    const X=Math.round(c+fx), Y=Math.round(c+fy), col=pal.fr[Math.floor(R()*pal.fr.length)];
+    if(pal.st==='daisy'){
+      for(const [ox,oy] of [[0,-1],[-1,0],[1,0],[0,1]]) put(X+ox,Y+oy,[255,255,255]);
+      put(X,Y,[255,208,32]);
+    }else if(pal.st==='pom'){
+      for(let oy=-1;oy<=1;oy++) for(let ox=-1;ox<=1;ox++) if(ox||oy?(ox*oy===0):true) put(X+ox,Y+oy,col);
+    }else{
+      put(X,Y,col); put(X+1,Y,col); put(X,Y+1,col); put(X+1,Y+1,pal.fr[pal.fr.length-1]);
+    }
+  }
+
+  g.putImageData(img,0,0);
+  const out = {url:cv.toDataURL(), r};
+  spriteCache.set(key,out);
+  return out;
+}
+
+/* the lawn texture: one small noisy tile, repeated */
+function makeLawn(){
+  const N=48, cv=document.createElement('canvas'); cv.width=cv.height=N;
+  const g=cv.getContext('2d'), img=g.createImageData(N,N), d=img.data;
+  const tones=['#2c8a2c','#34982f','#3da536','#2a7d2a','#46b03c'].map(hex);
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    const h=hash(x,y,5);
+    let c = tones[Math.floor(hash(x,y,9)*tones.length)];
+    if(h>.965) c=hex('#5ec84e'); else if(h<.03) c=hex('#1f6b22');
+    const i=(y*N+x)*4; d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255;
+  }
+  g.putImageData(img,0,0);
+  return cv.toDataURL();
+}
+const LAWN = makeLawn();
+document.documentElement.style.setProperty('--lawn',`url(${LAWN})`);   /* CSS can now use var(--lawn) */
+
+/* ---------- drawing a plant ---------- */
+const HALF = SPR*PX/2;     /* half the sprite's width, in lawn units (72) */
+function sprigInner(item, fresh){
+  const s = item.size ?? sizeFor(item.minutes, item.visit);
+  const sp = sprite(item.species, item.seed, s);
+  return {r: sp.r*PX, markup:`<image class="spr${fresh?' pop':''}" href="${sp.url}" x="${-HALF}" y="${-HALF}" width="${HALF*2}" height="${HALF*2}"/>`};
+}
+function sprigSVG(item, fresh){
+  return `<svg viewBox="${-HALF} ${-HALF} ${HALF*2} ${HALF*2}" role="img" aria-label="${SPECIES[item.species].name}">${sprigInner(item,fresh).markup}</svg>`;
+}
+
+/* ---------- state ---------- */
+let style='scene'; try{style=localStorage.getItem('offload-garden-style')||'scene'}catch(e){}
+let view='garden', visit='pause', minutes=4, nextSeed=Math.floor(Math.random()*1e9);
+let freshId=null, plantedId=null, sel=null, placing=null;
+const speciesFor=(v,seed)=>{const l=VISITS[v].species;return l[seed%l.length]};
+const find=id=>items.find(i=>i.id===id);
+
+function load(){try{const v=localStorage.getItem(KEY);if(v)return JSON.parse(v)}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function samples(){
+  const now=Date.now(), day=864e5;
+  const mk=(id,v,m,seed,d,x,y)=>({id,visit:v,minutes:m,seed,ts:now-day*d,species:speciesFor(v,seed),placed:true,x,y});
+  return [
+    mk('s5','pause',14,31,1,830,330),
+    mk('s4','tidy',6,4177,2,700,470),
+    mk('s3','dig',12,5,3,610,360),
+    mk('s2','look',8,902,4,340,470),
+    mk('s1','pause',3,30,5,210,400)
+  ];
+}
+let items = load() || samples();
+
+const tf=it=>`translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) scale(${K})`;
+const clampPt=(x,y)=>({x:Math.min(BOUNDS.x1,Math.max(BOUNDS.x0,x)), y:Math.min(BOUNDS.y1,Math.max(BOUNDS.y0,y))});
+
+/* footprints of the pond and the patio, so "Anywhere" doesn't plant on top of them */
+const DECO=[{x:70,y:50,w:200,h:125},{x:690,y:48,w:220,h:130}];
+const blocked=(x,y)=>style==='scene' && DECO.some(o=>x>o.x-60&&x<o.x+o.w+60&&y>o.y-60&&y<o.y+o.h+60);
+function autoSpot(seed){
+  const r=rng(seed+99), placed=items.filter(i=>i.placed);
+  let best={x:500,y:300}, bd=-1;
+  for(let n=0;n<80;n++){
+    const x=BOUNDS.x0+r()*(BOUNDS.x1-BOUNDS.x0), y=BOUNDS.y0+r()*(BOUNDS.y1-BOUNDS.y0);
+    if(blocked(x,y)) continue;
+    let m=1e9; for(const p of placed) m=Math.min(m,Math.hypot(p.x-x,p.y-y));
+    if(m>bd){bd=m;best={x,y}}
+  }
+  return best;
+}
+function plant(id,x,y){
+  const it=find(id); if(!it) return;
+  const c=clampPt(x,y); it.placed=true; it.x=c.x; it.y=c.y;
+  plantedId=id; sel=id; placing=null; save(); renderAll();
+  say(`Planted: ${SPECIES[it.species].name}.`);
+}
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+const say=t=>{$('#status').textContent=t};
+const dur=m=>m<60?`${m} min`:m<1440?`${Math.round(m/60)} h`:`${Math.round(m/1440)} d`;
+const dateFmt=ts=>new Date(ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+
+/* the lawn: texture, then (in "Garden plan") a pond, a patio, stepping stones and a hedge */
+function lawn(){
+  let o=`<defs><pattern id="lawn" width="${48*PX}" height="${48*PX}" patternUnits="userSpaceOnUse"><image href="${LAWN}" width="${48*PX}" height="${48*PX}"/></pattern></defs>
+    <rect width="1000" height="540" fill="url(#lawn)"/>`;
+  if(style!=='scene') return o;
+
+  /* pond with ripples and rocks */
+  o+=`<g shape-rendering="crispEdges">
+    <path d="M92 108 L112 82 L160 70 L226 78 L262 108 L254 146 L206 166 L140 164 L98 144 Z" fill="#3558d8" stroke="#16206a" stroke-width="3"/>
+    <path d="M130 104 h28 M178 96 h36 M150 128 h40 M214 134 h24 M118 120 h14 M226 112 h18" stroke="#9db4ff" stroke-width="3"/>
+    <g fill="#b4b4b4" stroke="#505050" stroke-width="2">
+      <path d="M82 120 l12 -9 l11 6 l-4 12 l-15 2z"/><path d="M108 66 l14 -6 l9 8 l-8 9 l-15 -3z"/>
+      <path d="M236 64 l12 -4 l8 8 l-10 8 l-12 -4z"/><path d="M262 140 l12 -6 l8 8 l-8 10 l-14 -4z"/>
+      <path d="M186 168 l12 -4 l8 8 l-10 7 l-12 -3z"/><path d="M96 150 l10 -3 l7 7 l-9 6 l-10 -3z"/>
+    </g></g>`;
+
+  /* patio: pale blue-grey tiles with a glassy hatch */
+  o+=`<g shape-rendering="crispEdges">`;
+  for(let i=0;i<5;i++) for(let j=0;j<3;j++){
+    const x=700+i*40, y=56+j*40;
+    o+=`<rect x="${x}" y="${y}" width="40" height="40" fill="#aab6d6" stroke="#30386a" stroke-width="2"/>
+        <path d="M${x+8} ${y+32} L${x+32} ${y+8} M${x+14} ${y+34} L${x+34} ${y+14}" stroke="#e6ecff" stroke-width="2"/>`;
+  }
+  o+=`<rect x="700" y="56" width="200" height="120" fill="none" stroke="#14183c" stroke-width="3"/>
+    <g fill="#c0c0c0" stroke="#505050" stroke-width="2">
+      <ellipse cx="668" cy="196" rx="15" ry="9"/><ellipse cx="628" cy="222" rx="15" ry="9"/>
+      <ellipse cx="592" cy="248" rx="15" ry="9"/><ellipse cx="560" cy="274" rx="15" ry="9"/>
+    </g></g>`;
+
+  /* a hedge of round shrubs down the left edge */
+  for(let i=0;i<6;i++){
+    const y=212+i*56;
+    o+=`<g transform="translate(56 ${y}) scale(.7)"><image href="${sprite('rosemary',900+i,.6).url}" x="${-HALF}" y="${-HALF}" width="${HALF*2}" height="${HALF*2}"/></g>`;
+  }
+  return o;
+}
+
+/* rulers along the top and left edges, in metres (1 m = 50 units) */
+function rulers(){
+  let o=`<g class="rule" pointer-events="none" shape-rendering="crispEdges">
+    <rect x="0" y="0" width="1000" height="20" fill="#c0c0c0"/><rect x="0" y="0" width="22" height="540" fill="#c0c0c0"/>
+    <path d="M0 20.5H1000M22.5 0V540" stroke="#404040"/><path d="M0 19.5H1000M21.5 0V540" stroke="#fff" opacity=".6"/>`;
+  for(let m=-10;m<=10;m++){const x=500+m*50, long=m%2===0;
+    o+=`<path d="M${x+.5} 20 v${long?-10:-5}" stroke="#000"/>`;
+    if(long) o+=`<text x="${x+3}" y="10">${m}</text>`;}
+  for(let m=-5;m<=5;m++){const y=270-m*50;
+    o+=`<path d="M22 ${y+.5} h${m%2===0?-10:-5}" stroke="#000"/>`;
+    if(m%2===0) o+=`<text x="2" y="${y-3}">${m}</text>`;}
+  return o+`<rect x="0" y="0" width="22" height="20" fill="#c0c0c0"/></g>`;
+}
+
+function renderBed(){
+  const placed=items.filter(i=>i.placed).sort((a,b)=>a.y-b.y);
+  let o=lawn();
+  for(const it of placed){
+    const {r,markup}=sprigInner(it, it.id===plantedId);
+    const sp=SPECIES[it.species], v=VISITS[it.visit], b=r+6;
+    o+=`<g class="plant${it.id===sel?' sel':''}" data-id="${it.id}" tabindex="0" role="button"
+      aria-label="${sp.name}, ${v.tag}, ${dateFmt(it.ts)}. Arrow keys move it." transform="${tf(it)}">
+      <rect class="ring" x="${-b}" y="${-b}" width="${2*b}" height="${2*b}"/>
+      <rect class="ring w" x="${-b}" y="${-b}" width="${2*b}" height="${2*b}"/>
+      <circle r="${r+4}" fill="transparent"/>
+      ${markup}
+    </g>`;
+  }
+  o+=rulers();
+  $('#bed').innerHTML=o;
+  $('#bed').classList.toggle('placing',!!placing);
+}
+
+function renderTray(){
+  const waiting=items.filter(i=>!i.placed);
+  const t=$('#tray');
+  t.hidden=!waiting.length;
+  const pl=placing&&find(placing);
+  $('#hint').textContent = pl&&!pl.placed ? `Click the lawn where the ${SPECIES[pl.species].name.toLowerCase()} should go. Escape cancels.` : '';
+  if(!waiting.length){t.innerHTML='';return}
+  t.innerHTML=`<h2>Waiting to be planted</h2><div class="trayrow">`+waiting.map(it=>{
+    const sp=SPECIES[it.species];
+    return `<article class="tcard" data-id="${it.id}"><div class="thumb">${sprigSVG(it,it.id===freshId)}</div>
+      <div class="name">${sp.name}</div>
+      <div class="acts">
+        <button class="mini${placing===it.id?' on':''}" type="button" data-act="spot" aria-pressed="${placing===it.id}">Choose a spot</button>
+        <button class="mini" type="button" data-act="any">Anywhere</button>
+      </div></article>`}).join('')+`</div>`;
+}
+
+function renderSelbar(){
+  const it=sel&&find(sel);
+  $('#selbar').innerHTML = it
+    ? `<span><strong>${SPECIES[it.species].name}</strong> · ${VISITS[it.visit].tag} · ${dateFmt(it.ts)}</span>
+       <button class="mini" type="button" data-act="lift">Lift out</button><button class="mini" type="button" data-act="done">Done</button>`
+    : `<span>Drag a plant to move it. Select one to lift it back out.</span>`;
+}
+
+function renderGrid(){
+  const g=$('#grid');
+  if(!items.length){g.innerHTML='<p class="empty">Nothing grown yet.</p>';return}
+  g.innerHTML=[...items].sort((a,b)=>b.ts-a.ts).map(it=>{
+    const sp=SPECIES[it.species], v=VISITS[it.visit];
+    return `<article class="spec" data-id="${it.id}">
+      <div class="thumb">${sprigSVG(it,it.id===freshId)}</div>
+      <div class="cap"><span class="name">${sp.name}</span><span class="latin">${sp.latin}</span></div>
+      <div class="meta"><span class="tag" style="background:var(${v.col})">${v.tag}</span><span>${it.visit==='away'?`${dur(it.minutes)} away · ${dateFmt(it.ts)}`:`Pressed ${dateFmt(it.ts)}`}</span></div>
+    </article>`}).join('');
+}
+
+function renderStyles(){document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===style))}
+function renderViews(){renderStyles()}
+function renderStatus(){
+  const planted=items.filter(i=>i.placed).length;
+  $('#counts').innerHTML=`<span>Pressed sprigs: <b>${items.length}</b></span><span>Planted: <b>${planted}</b></span><span>Waiting: <b>${items.length-planted}</b></span>`;
+  $('#stat2').textContent=`${fmtTotal(getTotal())} offloaded`;
+}
+function renderAll(){renderTray();renderBed();renderSelbar();renderGrid();renderViews();renderStatus()}
+
+function renderControls(){
+  $('#visits').innerHTML=Object.entries(VISITS).filter(([k])=>k!=='away').map(([k,v])=>
+    `<button type="button" class="chip" data-v="${k}" aria-pressed="${k===visit}">${v.label}</button>`).join('');
+  renderPreview();
+}
+function renderPreview(){
+  const t=getTotal();
+  $('#total').textContent=fmtTotal(t);
+  $('#preview').innerHTML=`<div class="thumb">${sprigSVG({species:speciesFor(visit,nextSeed),seed:nextSeed,minutes:t,visit:'away'},false)}</div>`;
+}
+function eyebrow(){
+  const d=new Date(), h=d.getHours(), part=h<12?'morning':h<18?'afternoon':'evening';
+  $('#when').textContent=`${d.toLocaleDateString('en-GB',{weekday:'long'})} ${part}`;
+}
+
+/* ---------- events: stand-in panel ---------- */
+$('#visits').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  visit=b.dataset.v;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===visit));
+  renderPreview();
+});
+document.querySelectorAll('[data-style]').forEach(b=>b.addEventListener('click',()=>{style=b.dataset.style;try{localStorage.setItem('offload-garden-style',style)}catch(e){}renderAll()}));
+
+/* ---------- events: tray ---------- */
+$('#tray').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const id=b.closest('.tcard').dataset.id, act=b.dataset.act;
+  if(act==='any'){const p=autoSpot(find(id).seed);plant(id,p.x,p.y)}
+  if(act==='spot'){placing=placing===id?null:id;renderTray();renderBed()}
+});
+
+/* ---------- events: lawn (drag, place, keys, pointer position) ---------- */
+const bed=$('#bed');
+const toBed=e=>{const p=bed.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(bed.getScreenCTM().inverse())};
+let drag=null;
+bed.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.plant');
+  if(!g){
+    if(placing){const p=toBed(e);plant(placing,p.x,p.y)}
+    else if(sel){sel=null;renderBed();renderSelbar()}
+    return;
+  }
+  const it=find(g.dataset.id), p=toBed(e);
+  if(sel!==it.id){
+    sel=it.id;
+    document.querySelectorAll('.plant.sel').forEach(n=>n.classList.remove('sel'));
+    g.classList.add('sel'); renderSelbar();
+  }
+  drag={id:it.id,g,dx:it.x-p.x,dy:it.y-p.y};
+  g.setPointerCapture(e.pointerId); e.preventDefault();
+});
+bed.addEventListener('pointermove',e=>{
+  const q=toBed(e);                                                      /* status bar: x= / y= in metres */
+  $('#coords').textContent=`x= ${((q.x-500)/50).toFixed(1)}m  y= ${((270-q.y)/50).toFixed(1)}m`;
+  if(!drag) return;
+  const it=find(drag.id), c=clampPt(q.x+drag.dx,q.y+drag.dy);
+  it.x=c.x; it.y=c.y;
+  drag.g.setAttribute('transform',tf(it));
+});
+bed.addEventListener('pointerleave',()=>{$('#coords').innerHTML='x= —&nbsp;&nbsp;y= —'});
+const endDrag=()=>{if(!drag) return;drag=null;plantedId=null;save();renderBed()};
+bed.addEventListener('pointerup',endDrag);
+bed.addEventListener('pointercancel',endDrag);
+bed.addEventListener('keydown',e=>{
+  const g=e.target.closest('.plant'); if(!g) return;
+  const it=find(g.dataset.id), step=e.shiftKey?40:12;
+  const mv={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+  if(mv){
+    e.preventDefault();
+    const c=clampPt(it.x+mv[0],it.y+mv[1]); it.x=c.x; it.y=c.y;
+    g.setAttribute('transform',tf(it)); save();
+  }
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=it.id;renderBed();renderSelbar();
+    document.querySelector(`.plant[data-id="${it.id}"]`).focus()}
+});
+$('#selbar').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.act==='done'){sel=null;renderBed();renderSelbar()}
+  if(b.dataset.act==='lift'){const it=find(sel);it.placed=false;freshId=null;sel=null;save();renderAll();say(`${SPECIES[it.species].name} is waiting to be planted again.`)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&placing){placing=null;renderTray();renderBed()}});
+
+/* ---------- demo + reset ---------- */
+$('#demo').addEventListener('click',()=>{
+  const now=Date.now();
+  Object.keys(SPECIES).forEach((sp,i)=>{
+    const v=Object.keys(VISITS).find(k=>VISITS[k].species.includes(sp));
+    const len=VISITS[v].species.length, idx=VISITS[v].species.indexOf(sp);
+    let seed=Math.floor(Math.random()*1e6); seed=seed-(seed%len)+idx;
+    const it={id:'d'+now+i,visit:v,minutes:3+Math.floor(Math.random()*12),seed,ts:now-i*1000,species:sp,placed:false};
+    items.push(it); const p=autoSpot(seed); it.placed=true; it.x=p.x; it.y=p.y;
+  });
+  plantedId=null; save(); view='garden'; renderAll(); say('One of each herb has been planted.');
+});
+$('#clear').addEventListener('click',()=>{items=[];freshId=plantedId=sel=placing=null;save();renderAll();say('The garden is clear.')});
+
+/* ---------- time away: a sprig grows on its own while you're not here ---------- */
+const SEEN='offload-last-seen';
+const getSeen=()=>{try{return +localStorage.getItem(SEEN)||0}catch(e){return 0}};
+const setSeen=t=>{try{localStorage.setItem(SEEN,String(t))}catch(e){}};
+/* cumulative time offloaded: every away period adds to one running total */
+const TOT='offload-total-minutes';
+const getTotal=()=>{try{return +localStorage.getItem(TOT)||0}catch(e){return 0}};
+const addTotal=m=>{try{localStorage.setItem(TOT,String(getTotal()+m))}catch(e){}};
+function fmtTotal(m){m=Math.round(m);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),n=m%60;
+  return d?`${d} d ${h} h`:h?`${h} h ${n} min`:`${n} min`}
+function grewAway(mins, ts){
+  if(mins<10) return;
+  const seed=Math.floor(Math.random()*1e9), keys=Object.keys(SPECIES);
+  const item={id:'a'+ts,visit:'away',minutes:Math.round(mins),seed,ts,species:keys[seed%keys.length],placed:false,size:mins>=180?0.12+0.88*Math.random():undefined};  /* over 3 h: size is pure chance */
+  items.unshift(item); freshId=item.id; save(); addTotal(item.minutes); renderAll(); renderPreview();
+  say(`Something grew while you were away: ${SPECIES[item.species].name}.`);
+}
+/* "away" = no input for AWAY_AFTER minutes (tab open or closed). The sprig is sized from the last input to the next one. */
+const AWAY_AFTER=10;
+let lastActive=getSeen()||Date.now();
+function active(){
+  const now=Date.now();
+  if(now-lastActive<1000) return;                      /* cheap guard: input fires constantly */
+  if((now-lastActive)/60000>=AWAY_AFTER) grewAway((now-lastActive)/60000, now);
+  lastActive=now; setSeen(now);
+}
+['pointerdown','pointermove','keydown','wheel','scroll','touchstart'].forEach(ev=>addEventListener(ev,active,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) active()});
+addEventListener('pagehide',()=>setSeen(lastActive));
+document.querySelectorAll('[data-away]').forEach(b=>b.addEventListener('click',()=>grewAway(+b.dataset.away,Date.now())));
+
+/* ---------- tab row: only My garden exists so far ---------- */
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{
+  if(b.getAttribute('aria-current')==='page') return;
+  say(`${b.dataset.label} isn’t built yet.`);
+}));
+document.querySelector('.navbtn[aria-current="page"]').scrollIntoView({inline:'center',block:'nearest'});  /* small screens: bring the active tab into view */
+
+eyebrow(); renderControls(); renderAll(); active();
+</script>
+</body>
+</html>

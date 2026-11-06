@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UnderOverWhelm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  /* garden palette (unchanged from offload-garden.html) */
+  --bg:#ebe3d6; --paper:#f4efe4; --rule:rgba(60,50,30,.07);
+  --card:#fffdf8; --line:#d6cdb9; --ink:#2a2722; --muted:#6b645a;
+  --teal:#2f5f5b; --on-teal:#ffffff; --tape:#e8dca8; --field:#8a8276;
+  --t-pause:#cfe0dc; --t-look:#f0dcb4; --t-dig:#e5c7dc; --t-tidy:#d9dbef;
+  --tag-ink:#2a2722; --shadow:0 10px 30px rgba(80,60,30,.13);
+  --display:'Caveat Brush','Segoe Print','Bradley Hand',cursive;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+
+  /* Napster-style window shell (new) */
+  --desk:#2f5f5b;                 /* desktop = the garden's teal, so shell and garden belong together */
+  --face:#c0c0c0;                 /* classic window grey */
+  --hi:#ffffff; --light:#dfdfdf;  /* bevel: lit edges */
+  --lo:#808080; --dk:#404040;     /* bevel: shaded edges */
+  --title-a:#2b1670; --title-b:#a9abff;   /* title bar gradient taken from the logo's purple */
+  --shell:Tahoma,Verdana,'Segoe UI',system-ui,sans-serif;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:#000;font-family:var(--shell);font-size:13px;line-height:1.4}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+
+/* ================= Napster-style shell ================= */
+.desktop{padding:16px clamp(8px,2vw,24px);padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+.window{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:4px;padding:3px;
+  min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px);
+  background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);
+  box-shadow:inset -1px -1px var(--lo),inset 1px 1px var(--light),4px 4px 0 rgba(0,0,0,.35)}
+
+/* reusable bevels: raised = a button, sunken = a well */
+.sunken{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px var(--dk),inset -1px -1px var(--light)}
+.sunken-thin{border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+
+.titlebar{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 6px;color:#fff;font-weight:700;
+  background:linear-gradient(90deg,var(--title-a),#6b4fd8 60%,var(--title-b))}
+.titlebar .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.titlebar .ctl{display:flex;gap:2px}
+.titlebar .ctl span{width:18px;height:16px;display:grid;place-items:center;background:var(--face);color:#000;font-size:11px;line-height:1;
+  border:1px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi)}
+.menubar{display:flex;gap:2px;padding:1px 2px}
+.menubar span{padding:2px 8px}
+
+.banner{background:#fff;padding:10px 12px;display:flex;justify-content:center}
+.banner img{display:block;height:clamp(38px,7vw,70px);width:auto;max-width:100%}
+
+.navrow{display:flex;gap:4px;padding:2px 0;overflow-x:auto}
+.navbtn{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+  font:13px/1 var(--shell);color:#000;background:var(--face);cursor:pointer;padding:9px 10px;
+  border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px var(--light)}
+.navbtn .ico{font-size:16px;line-height:1}
+.navbtn[aria-current="page"]{background:#e9e9e9;font-weight:700;
+  border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px var(--lo);padding:10px 9px 8px 11px}
+
+/* the two white frames */
+.panes{display:flex;flex-direction:column;gap:4px;flex:1 0 auto}
+.frame{background:#fff;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;padding:clamp(14px,2.5vw,26px)}
+.frame--top{height:clamp(280px,40vh,460px);overflow:auto}   /* scrolls, like Napster's list */
+.frame--bottom{flex:1 0 auto}                                  /* grows so the whole garden bed stays visible */
+
+.strip{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 36px;padding:5px 8px;margin:0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.btn{font:13px/1 var(--shell);color:#000;background:var(--face);cursor:pointer;padding:10px 14px;
+  border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--lo),inset 1px 1px var(--light)}
+.btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px var(--lo);padding:11px 13px 9px 15px}
+.statusbar{display:grid;grid-template-columns:3fr 2fr;gap:4px}
+.statusbar p{margin:0;padding:3px 8px;min-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.eyebrow{margin:0 0 10px;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(36px,5vw,56px);line-height:1.02;margin:0 0 12px}
+.lede{margin:0;color:var(--muted);max-width:56ch;font-size:19px}
+
+/* prototype stand-in */
+.try{margin:26px 0 34px;border:2px dashed var(--line);border-radius:22px;background:var(--card);
+  padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px;align-items:center}
+.try h2{font-family:var(--display);font-weight:400;font-size:34px;margin:0 0 2px}
+.try .note{margin:0 0 18px;color:var(--muted);font-size:15px}
+.group-label{font-weight:800;margin:16px 0 8px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:2px solid var(--field);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600;font-size:16px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.range{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+input[type=range]{flex:1 1 180px;accent-color:var(--teal);min-height:32px}
+output{font-weight:800;min-width:64px}
+.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px}
+.go{background:var(--teal);color:var(--on-teal);border:0;border-radius:999px;padding:14px 28px;font-weight:800;font-size:17px;cursor:pointer}
+.go:active{transform:translateY(1px)}
+.preview{justify-self:center;width:190px}
+.preview svg{width:100%;height:auto;display:block}
+
+/* herbarium */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:34px 26px;padding-top:10px}
+.spec{position:relative;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 18px 18px;
+  transform:rotate(var(--tilt,0deg))}
+.spec::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:26px;margin-left:-42px;background:var(--tape);opacity:.9;border-radius:2px;transform:rotate(var(--tape-tilt,-2deg))}
+.spec svg{width:100%;height:auto;display:block}
+.ink{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.draw{stroke-dasharray:1 2;stroke-dashoffset:1;animation:draw var(--dur,2.4s) cubic-bezier(.4,.1,.3,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cap{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cap .name{font-family:var(--display);font-size:28px;line-height:1.1}
+.cap .latin{font-style:italic;color:var(--muted);font-size:15px;width:100%}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--muted)}
+.tag{display:inline-block;padding:3px 11px;border-radius:999px;font-weight:800;font-size:13px;color:var(--tag-ink)}
+.empty{grid-column:1/-1;border:2px dashed var(--line);border-radius:20px;padding:34px;text-align:center;color:var(--muted)}
+.demo-row{align-items:baseline;gap:6px;margin-top:6px}
+.quiet{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:15px;padding:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+
+/* views */
+.tabs{display:flex;gap:8px;margin:34px 0 18px;flex-wrap:wrap}
+.tab{background:var(--card);border:2px solid var(--field);border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:600;font-size:16px}
+.tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+
+/* tray */
+.tray{margin:0 0 26px}
+.tray h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0}
+.trayrow{display:flex;gap:18px;overflow-x:auto;padding:18px 6px 10px}
+.tcard{position:relative;flex:0 0 156px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 12px 12px}
+.tcard::before{content:"";position:absolute;top:-10px;left:50%;width:56px;height:20px;margin-left:-28px;background:var(--tape);opacity:.9;border-radius:2px;transform:rotate(-2deg)}
+.tcard svg{width:100%;height:auto;display:block}
+.tcard .name{font-family:var(--display);font-size:22px;line-height:1.1;margin:4px 0 8px}
+.tcard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.mini{background:none;border:2px solid var(--field);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.mini.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.styles{display:flex;gap:8px;margin:0 0 12px}
+.mini[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sect{font-family:var(--display);font-weight:400;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 6px}
+.sectnote{color:var(--muted);margin:0 0 20px}
+a.quiet{display:inline-block}
+#total{font-family:var(--display);font-size:38px;line-height:1.1}
+.hint{margin:0 0 10px;min-height:1.6em;color:var(--teal);font-weight:700}
+
+/* bed */
+.bedwrap{position:relative}
+svg.bed{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+svg.bed.placing{cursor:crosshair}
+.bed .edge{fill:var(--card);stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
+.bed .edge2{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:3 9;stroke-linecap:round}
+.bed .pebble{fill:none;stroke:var(--ink);stroke-width:2.2}
+.bed .line{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bed .line.thin{stroke-width:1.8}
+.bed .line.far{stroke:var(--line)}
+.bed .frame{fill:none;stroke:var(--ink);stroke-width:2.6;pointer-events:none}
+.bed .none{fill:var(--muted);font-family:var(--body);font-size:22px;text-anchor:middle}
+.plant{cursor:grab;touch-action:none;outline:none}
+.plant:active{cursor:grabbing}
+.plant .ring{fill:none;stroke:var(--teal);stroke-width:2.4;stroke-dasharray:7 7;opacity:0}
+.plant.sel .ring,.plant:focus-visible .ring{opacity:1}
+.bed .ink{stroke-width:2.8}
+.bed .plant ellipse:not(.ring){opacity:.38}
+.soil{fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round}
+.selbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;min-height:46px;color:var(--muted)}
+.selbar strong{color:var(--ink);font-family:var(--display);font-weight:400;font-size:24px}
+.demo{margin-top:14px}
+
+@media (max-width:720px){
+  .try{grid-template-columns:1fr}
+  .preview{order:-1;width:150px}
+  .frame--top{height:auto;max-height:70vh}
+  .actions,.statusbar{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  .draw{animation:none;stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<div class="desktop">
+  <div class="window">
+
+    <!-- decorative window furniture: hidden from screen readers -->
+    <div class="titlebar" aria-hidden="true">
+      <span>🌿</span><span class="t">UnderOverWhelm</span>
+      <span class="ctl"><span>_</span><span>□</span><span>✕</span></span>
+    </div>
+    <div class="menubar" aria-hidden="true"><span><u>F</u>ile</span><span><u>A</u>ctions</span><span><u>H</u>elp</span></div>
+
+    <!-- logo banner -->
+    <header class="banner sunken">
+      <img src="underoverwhelm-logo.png" width="1200" height="191" alt="UnderOverWhelm">
+    </header>
+
+    <!-- tab row: your five pages -->
+    <nav class="navrow" aria-label="Main">
+      <button class="navbtn" type="button" data-label="Check in"><span class="ico" aria-hidden="true">🙂</span>Check in</button>
+      <button class="navbtn" type="button" data-label="My saved posts"><span class="ico" aria-hidden="true">📌</span>My saved posts</button>
+      <button class="navbtn" type="button" data-label="My world"><span class="ico" aria-hidden="true">🌍</span>My world</button>
+      <button class="navbtn" type="button" data-label="My garden" aria-current="page"><span class="ico" aria-hidden="true">🌿</span>My garden</button>
+      <button class="navbtn" type="button" data-label="Make it yours"><span class="ico" aria-hidden="true">🎨</span>Make it yours</button>
+    </nav>
+
+    <main class="panes">
+
+      <!-- ============ FRAME 1 (top white box): pressed sprigs ============ -->
+      <section class="frame frame--top sunken" aria-label="Pressed sprigs" tabindex="0">
+        <p class="eyebrow" id="when"></p>
+        <h1>The garden</h1>
+        <p class="lede">Each visit leaves a sprig behind. They’re kept here, on the page, in the order they arrived.</p>
+
+        <section class="try" aria-labelledby="try-h">
+          <div>
+            <h2 id="try-h">End a visit</h2>
+            <p class="note">Prototype stand-in. In Offload, this would happen quietly when a visit finishes.</p>
+
+            <p class="group-label" id="vl">Kind of visit</p>
+            <div class="chips" id="visits" role="group" aria-labelledby="vl"></div>
+
+            <p class="group-label" id="tl">Time offloaded</p>
+            <div class="range"><output id="total" aria-labelledby="tl">0 min</output></div>
+
+            <div class="row demo-row">
+              <span class="quiet" style="text-decoration:none">Demo: come back after</span>
+              <button class="quiet" data-away="15" type="button">15 min</button>
+              <button class="quiet" data-away="180" type="button">3 hours</button>
+              <button class="quiet" data-away="2880" type="button">2 days</button>
+            </div>
+          </div>
+          <div class="preview" id="preview" aria-hidden="true"></div>
+        </section>
+
+        <section aria-label="Pressed sprigs list">
+          <div class="grid" id="grid"></div>
+        </section>
+      </section>
+
+      <!-- ============ FRAME 2 (bottom white box): the garden bed ============ -->
+      <section class="frame frame--bottom sunken" id="gardenView" aria-label="The garden">
+        <h2 class="sect" id="garden">Out in the garden</h2>
+        <p class="sectnote">Plant what you’ve pressed wherever it suits, and move things around whenever you like.</p>
+        <div class="tray" id="tray" hidden></div>
+        <p class="hint" id="hint" role="status"></p>
+        <div class="styles" role="group" aria-label="Garden style">
+          <button class="mini" type="button" data-style="scene" aria-pressed="true">Cottage scene</button>
+          <button class="mini" type="button" data-style="bed" aria-pressed="false">Plain bed</button>
+        </div>
+        <div class="bedwrap"><svg class="bed" id="bed" viewBox="0 0 1000 540" role="group" aria-label="Garden bed"></svg></div>
+        <div class="selbar" id="selbar"></div>
+      </section>
+
+    </main>
+
+    <!-- counts strip (Napster's "Concurrent Downloads" line) -->
+    <p class="strip sunken-thin" id="counts"></p>
+
+    <!-- two wide buttons (Napster's "Clear Finished" / "Cancel") -->
+    <div class="actions">
+      <button class="btn" id="demo" type="button">Add one of every herb (demo)</button>
+      <button class="btn" id="clear" type="button">Clear the garden</button>
+    </div>
+
+    <!-- bottom status bar: left = live messages, right = running total -->
+    <footer class="statusbar">
+      <p class="sunken-thin" id="status" role="status" aria-live="polite">Ready.</p>
+      <p class="sunken-thin" id="stat2"></p>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+/* ---------- data ---------- */
+const VISITS = {
+  pause:{label:'Just a pause',    tag:'Pause point',       col:'--t-pause', species:['lavender','chamomile']},
+  look: {label:'A gentle look',   tag:'Learning point',    col:'--t-look',  species:['sage','parsley']},
+  dig:  {label:'Dig in properly', tag:'Questioning point', col:'--t-dig',   species:['rosemary','thyme','dill']},
+  tidy: {label:'Have a tidy',     tag:'Sorting point',     col:'--t-tidy',  species:['mint','chives']},
+  away: {label:'Time away',       tag:'Time away',         col:'--t-pause', species:['lavender','chamomile','sage','parsley','rosemary','thyme','dill','mint','chives']}
+};
+const SPECIES = {
+  lavender: {name:'Lavender',  latin:'Lavandula'},
+  chamomile:{name:'Chamomile', latin:'Matricaria chamomilla'},
+  sage:     {name:'Sage',      latin:'Salvia officinalis'},
+  parsley:  {name:'Parsley',   latin:'Petroselinum crispum'},
+  rosemary: {name:'Rosemary',  latin:'Salvia rosmarinus'},
+  thyme:    {name:'Thyme',     latin:'Thymus vulgaris'},
+  dill:     {name:'Dill',      latin:'Anethum graveolens'},
+  mint:     {name:'Mint',      latin:'Mentha'},
+  chives:   {name:'Chives',    latin:'Allium schoenoprasum'}
+};
+const KEY = 'offload-garden-v2';
+const K = 0.85;                          /* plant scale inside the bed */
+const BOUNDS = {x0:125,x1:875,y0:240,y1:492};
+
+/* continuous mapping: minutes -> 0..1 fullness (no thresholds, nothing is withheld) */
+const sizeFor = (m, kind) => kind==='away'
+  ? 0.12 + 0.88 * (1 - Math.exp(-(Math.max(10, m) - 10) / 120))   /* 10 min away = small, ~8 h = full */
+  : 0.12 + 0.88 * (1 - Math.exp(-(Math.max(1, m) - 1) / 5.5));
+
+/* ---------- seeded herb generator: one continuous pen line each ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const f = n => n.toFixed(1);
+
+function leaf(p, ang, len, wid, round){
+  const c=Math.cos(ang), s=Math.sin(ang);
+  const P=(u,v)=>`${f(p[0]+u*c-v*s)} ${f(p[1]+u*s+v*c)}`;
+  if(round){
+    return `C${P(0,wid*1.3)} ${P(len*1.05,wid*1.2)} ${P(len,0)} C${P(len*1.05,-wid*1.2)} ${P(0,-wid*1.3)} ${f(p[0])} ${f(p[1])}`;
+  }
+  return `C${P(len*.3,wid)} ${P(len*.75,wid*.7)} ${P(len,0)} C${P(len*.75,-wid*.7)} ${P(len*.3,-wid)} ${f(p[0])} ${f(p[1])}`;
+}
+const flower=(q,n,len,wid,rot=0)=>{let o='';for(let k=0;k<n;k++){o+=(k?' ':'')+leaf(q,rot+6.2832*k/n,len,wid,true)}return o};
+const centre=(q,r)=>leaf(q,0,r,r,true)+' '+leaf(q,3.1416,r,r,true);
+
+function herb(species, seed, s){
+  const r = rng(seed);
+  const cfg = {lavender:{h:[70,140],A:7}, chamomile:{h:[60,110],A:9}, sage:{h:[45,95],A:6}, parsley:{h:[45,85],A:7},
+               rosemary:{h:[60,120],A:11}, thyme:{h:[40,70],A:16}, dill:{h:[70,130],A:8},
+               mint:{h:[55,110],A:8}, chives:{h:[55,100],A:5}}[species];
+  const h = cfg.h[0] + cfg.h[1]*s;
+  const N = Math.round(h/3);
+  const ph = r()*6.28, A = cfg.A*(0.7+r()*0.6), sg = r()<.5?-1:1;
+  const pts=[], ang=[];
+  for(let j=0;j<=N;j++){const t=j/N; pts.push([100+sg*A*(Math.sin(t*2.6+ph)-Math.sin(ph)), 245-h*t]);}
+  for(let j=0;j<=N;j++){const a=pts[Math.min(j+1,N)], b=pts[Math.max(j-1,0)]; ang[j]=Math.atan2(a[1]-b[1],a[0]-b[0]);}
+
+  const at={};
+  const add=(t,fn)=>{const j=Math.max(1,Math.min(N,Math.round(t*N)));(at[j]=at[j]||[]).push(fn(pts[j],ang[j]))};
+  const pair=(t,len,wid,spread,round)=>{
+    add(t,(p,a)=>leaf(p,a-spread,len,wid,round));
+    add(t,(p,a)=>leaf(p,a+spread,len,wid,round));
+  };
+  /* a side shoot: out to q, draw something there, come back down the same line */
+  const branch=(t,dx,dy,inner)=>add(t,p=>{const q=[p[0]+dx,p[1]+dy];
+    return `L${f(q[0])} ${f(q[1])} ${inner(q,Math.atan2(dy,dx))} L${f(p[0])} ${f(p[1])}`});
+
+  if(species==='lavender'){
+    const lp = 2+Math.floor(s*2);
+    for(let i=0;i<lp;i++) pair(.08+i*.09, 16+s*10, 1.5, .45, false);
+    const nb = 3+Math.floor(s*7);
+    for(let i=0;i<nb;i++) pair(.6+.36*(i/nb), 6+s*3, 2.4, .75, true);
+    add(1,(p,a)=>leaf(p,a,7,2.3,true));
+  }
+  if(species==='chamomile'){
+    const lp = 2+Math.floor(s*3);
+    for(let i=0;i<lp;i++) pair(.1+i*.1, 11+s*5, 1, .8, false);
+    add(1,p=>flower(p,7+Math.floor(s*5),10+s*5,3.4,r())+' '+centre(p,3));
+    if(s>.3) branch(.5, -sg*18, -24, q=>flower(q,6,7+s*3,2.6)+' '+centre(q,2.4));
+    if(s>.7) branch(.3,  sg*16, -20, q=>flower(q,6,6,2.4)+' '+centre(q,2.2));
+  }
+  if(species==='sage'){
+    const np = 2+Math.floor(s*3);
+    for(let i=0;i<np;i++){const t=.16+i*(.7/np), len=(20+s*16)*(1-.45*t); pair(t,len,len*.36,1.0,true);}
+    add(1,(p,a)=>leaf(p,a,10,4,true));
+  }
+  if(species==='parsley'){
+    const nb = 3+Math.floor(s*5);
+    const trio=(q,a,len)=>leaf(q,a-.85,len,len*.5,true)+' '+leaf(q,a,len*1.1,len*.5,true)+' '+leaf(q,a+.85,len,len*.5,true);
+    for(let i=0;i<nb;i++){const t=.2+.7*i/nb, side=i%2?1:-1, sz=(9+s*5)*(1-.3*t);
+      branch(t, side*(16+r()*6), -(10+r()*6), (q,a)=>trio(q,a,sz));}
+    add(1,(p,a)=>trio(p,a,9+s*4));
+  }
+  if(species==='rosemary'){
+    const n = 8+Math.floor(s*18);
+    for(let i=0;i<n;i++){const t=.12+.88*i/n, side=i%2?1:-1, sp=.55+r()*.25, len=11+r()*6;
+      add(t,(p,a)=>leaf(p,a+side*sp,len,1.3,false));}
+    add(1,(p,a)=>leaf(p,a,10,1.3,false));
+  }
+  if(species==='thyme'){
+    const n = 6+Math.floor(s*14);
+    for(let i=0;i<n;i++) pair(.1+.9*i/n, 6+r()*2, 2.6, 1.25, true);
+    add(1,(p,a)=>leaf(p,a,5,2.4,true));
+  }
+  if(species==='dill'){
+    const np = 3+Math.floor(s*4);
+    for(let i=0;i<np;i++){const t=.1+i*(.55/np); pair(t,13+s*5,.9,.95,false); pair(t,8+s*3,.8,.5,false);}
+    const rays = 5+Math.floor(s*4);
+    add(1,(p,a)=>{let o='';for(let k=0;k<rays;k++){
+      const aa=a+(k/(rays-1)-.5)*2.4, L=13+s*9+r()*3, q=[p[0]+L*Math.cos(aa),p[1]+L*Math.sin(aa)];
+      o+=`L${f(q[0])} ${f(q[1])} ${leaf(q,aa,4,2,true)} L${f(p[0])} ${f(p[1])} `;}return o});
+  }
+  if(species==='mint'){
+    const np = 3+Math.floor(s*4);
+    for(let i=0;i<np;i++){const t=.15+.7*i/np, len=(24+s*14)*(1-.4*t); pair(t,len,len*.3,.85,false);}
+    pair(.97,9,3,.7,false);
+  }
+  if(species==='chives'){
+    const nb = 4+Math.floor(s*6);
+    add(.03,p=>{let o='';for(let k=0;k<nb;k++){
+      const a=-1.5708+(k/(nb-1)-.5)*.95, len=h*(.5+.35*((k*37%10)/10));
+      o+=leaf(p,a,len,1.3,false)+' ';}return o});
+    add(1,p=>flower(p,10,5+s*3,3.2)+' '+centre(p,3));
+    if(s>.4) branch(.2, sg*22, -h*.45, q=>flower(q,9,4+s*2,2.8)+' '+centre(q,2.4));
+  }
+
+  let d=`M${f(pts[0][0])} ${f(pts[0][1])}`;
+  for(let j=1;j<=N;j++){
+    d+=` L${f(pts[j][0])} ${f(pts[j][1])}`;
+    if(at[j]) d+=' '+at[j].join(' ');
+  }
+  return {d,h};
+}
+
+/* ---------- drawing ---------- */
+function sprigInner(item, fresh){
+  const s = item.size ?? sizeFor(item.minutes, item.visit);
+  const {d,h} = herb(item.species, item.seed, s);
+  const wash = item.wash || VISITS[item.visit].col;
+  const dur = (1.6 + s*2.6).toFixed(1);
+  return {h, markup:`<ellipse cx="100" cy="${f(245-h/2)}" rx="62" ry="${f(h/2+14)}" fill="var(${wash})" opacity=".55"/>
+    <path class="ink${fresh?' draw':''}" style="--dur:${dur}s" pathLength="1" d="${d}"/>`};
+}
+function sprigSVG(item, fresh){
+  return `<svg viewBox="0 20 200 238" role="img" aria-label="${SPECIES[item.species].name}, drawn in one line">${sprigInner(item,fresh).markup}</svg>`;
+}
+
+/* ---------- state ---------- */
+let style='scene'; try{style=localStorage.getItem('offload-garden-style')||'scene'}catch(e){}
+let view='garden', visit='pause', minutes=4, nextSeed=Math.floor(Math.random()*1e9);
+let freshId=null, plantedId=null, sel=null, placing=null;
+const speciesFor=(v,seed)=>{const l=VISITS[v].species;return l[seed%l.length]};
+const find=id=>items.find(i=>i.id===id);
+
+function load(){try{const v=localStorage.getItem(KEY);if(v)return JSON.parse(v)}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function samples(){
+  const now=Date.now(), day=864e5;
+  const mk=(id,v,m,seed,d,x,y)=>({id,visit:v,minutes:m,seed,ts:now-day*d,species:speciesFor(v,seed),placed:true,x,y});
+  return [
+    mk('s5','pause',14,31,1,830,330),
+    mk('s4','tidy',6,4177,2,700,470),
+    mk('s3','dig',12,5,3,610,360),
+    mk('s2','look',8,902,4,340,470),
+    mk('s1','pause',3,30,5,210,400)
+  ];
+}
+let items = load() || samples();
+
+const kOf=y=>0.55+0.4*Math.min(1,Math.max(0,(y-BOUNDS.y0)/(BOUNDS.y1-BOUNDS.y0)));
+const tf=it=>{const k=style==='scene'?kOf(it.y):K;return `translate(${f(it.x-100*k)} ${f(it.y-245*k)}) scale(${k.toFixed(3)})`};
+const pathC=y=>({cx:500+70*Math.sin((y-215)/45),hw:10+Math.max(0,y-215)*.2});
+const clampPt=(x,y)=>({x:Math.min(BOUNDS.x1,Math.max(BOUNDS.x0,x)), y:Math.min(BOUNDS.y1,Math.max(BOUNDS.y0,y))});
+function autoSpot(seed){
+  const r=rng(seed+99), placed=items.filter(i=>i.placed);
+  let best={x:500,y:350}, bd=-1;
+  for(let n=0;n<60;n++){
+    const x=BOUNDS.x0+10+r()*(BOUNDS.x1-BOUNDS.x0-20), y=BOUNDS.y0+r()*(BOUNDS.y1-BOUNDS.y0);
+    const pc=pathC(y); if(style==='scene'&&Math.abs(x-pc.cx)<pc.hw+28) continue;
+    let m=1e9; for(const p of placed) m=Math.min(m,Math.hypot(p.x-x,(p.y-y)*1.6));
+    if(m>bd){bd=m;best={x,y}}
+  }
+  return best;
+}
+function plant(id,x,y){
+  const it=find(id); if(!it) return;
+  const c=clampPt(x,y); it.placed=true; it.x=c.x; it.y=c.y;
+  plantedId=id; sel=id; placing=null; save(); renderAll();
+  say(`Planted: ${SPECIES[it.species].name}.`);
+}
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+const say=t=>{$('#status').textContent=t};
+const dur=m=>m<60?`${m} min`:m<1440?`${Math.round(m/60)} h`:`${Math.round(m/1440)} d`;
+const dateFmt=ts=>new Date(ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+
+const BED='M90 120 C125 52 420 70 560 50 C700 30 860 40 920 130 C985 230 960 360 900 430 C820 510 640 490 500 500 C350 512 190 505 110 430 C40 360 30 230 90 120 Z';
+function bedPlain(){
+  return `<path class="edge" d="${BED}"/><path class="edge2" d="${BED}" transform="translate(17.5 9.5) scale(.965)"/>
+    <ellipse class="pebble" cx="150" cy="458" rx="15" ry="9"/><ellipse class="pebble" cx="182" cy="472" rx="8" ry="5"/>
+    <ellipse class="pebble" cx="905" cy="372" rx="11" ry="7"/>`;
+}
+
+function scene(){
+  const hr=new Date().getHours(), night=hr>=19||hr<6;
+  let o=`<defs><clipPath id="frame"><rect x="10" y="10" width="980" height="520" rx="26"/></clipPath></defs><g clip-path="url(#frame)">
+    <rect x="10" y="10" width="980" height="520" fill="var(--card)"/>`;
+  if(night){
+    o+=`<path class="line" d="M820 61 A34 34 0 0 0 820 129 A40 40 0 0 1 820 61 Z"/>
+        <path class="line" d="M700 80 l0 0 M740 48 l0 0 M905 60 l0 0 M650 130 l0 0 M930 120 l0 0" style="stroke-width:6"/>`;
+  }else{
+    let rays=''; for(let k=0;k<12;k++){const a=k*Math.PI/6,c=Math.cos(a),s2=Math.sin(a);
+      rays+=`M${f(820+c*42)} ${f(95+s2*42)} L${f(820+c*54)} ${f(95+s2*54)} `;}
+    o+=`<circle class="line" cx="820" cy="95" r="29"/><path class="line" d="${rays}"/>`;
+  }
+  o+=`<path class="line" d="M120 112 h110 q18 0 18 -15 q0 -15 -20 -15 q-6 -24 -36 -19 q-24 -7 -34 15 q-28 -1 -28 19 q0 15 -10 15z"/>
+      <path class="line" d="M520 76 h70 q13 0 13 -11 q0 -11 -15 -11 q-5 -17 -26 -13 q-17 -5 -24 11 q-20 0 -20 13 q0 11 2 11z"/>`;
+  const H1='M10 215 C120 160 230 175 340 205 S540 180 650 200 S870 160 990 195';
+  o+=`<path class="line far" d="M10 190 C150 140 260 165 400 180 S700 150 990 170"/>
+      <path d="${H1} L990 530 L10 530 Z" fill="var(--t-pause)" opacity=".3"/>
+      <path class="line" d="${H1}"/>`;
+  let fence='';
+  for(const [x0,x1] of [[28,300],[700,972]]){
+    fence+=`M${x0} 233 H${x1} M${x0} 220 H${x1} `;
+    for(let x=x0;x<=x1;x+=27) fence+=`M${x} 236 V208 `;
+  }
+  o+=`<path class="line thin" d="${fence}"/>`;
+  let L=[],R=[];
+  for(let y=530;y>=212;y-=10){const c=pathC(y);L.push(`${f(c.cx-c.hw)} ${f(y)}`);R.push(`${f(c.cx+c.hw)} ${f(y)}`)}
+  o+=`<path d="M${L.join(' L')} L${R.slice().reverse().join(' L')} Z" fill="var(--t-look)" opacity=".5"/>
+      <path class="line thin" d="M${L.join(' L')}"/><path class="line thin" d="M${R.join(' L')}"/>
+      <path class="line thin" d="M60 505 q4 -16 0 -26 M67 505 q8 -12 10 -22 M52 505 q-6 -10 -8 -20 M940 510 q4 -16 0 -26 M947 510 q8 -12 10 -22 M933 510 q-6 -10 -8 -20"/>
+      <ellipse class="pebble" cx="170" cy="470" rx="15" ry="9"/><ellipse class="pebble" cx="202" cy="484" rx="8" ry="5"/>
+      <ellipse class="pebble" cx="835" cy="455" rx="11" ry="7"/>`;
+  return o+`</g>`;
+}
+
+function renderBed(){
+  const placed=items.filter(i=>i.placed).sort((a,b)=>a.y-b.y);
+  let o=style==='scene'?scene():bedPlain();
+  for(const it of placed){
+    const {h,markup}=sprigInner(it, it.id===plantedId);
+    const sp=SPECIES[it.species], v=VISITS[it.visit];
+    o+=`<g class="plant${it.id===sel?' sel':''}" data-id="${it.id}" tabindex="0" role="button"
+      aria-label="${sp.name}, ${v.tag}, ${dateFmt(it.ts)}. Arrow keys move it." transform="${tf(it)}">
+      <ellipse class="ring" cx="100" cy="${f(245-h/2)}" rx="68" ry="${f(h/2+22)}"/>
+      <rect x="42" y="${f(245-h-14)}" width="116" height="${f(h+24)}" fill="transparent"/>
+      ${markup}
+      <path class="soil" d="M80 247 q20 7 40 0"/>
+    </g>`;
+  }
+  if(style==='scene') o+=`<rect class="frame" x="10" y="10" width="980" height="520" rx="26"/>`;
+  $('#bed').innerHTML=o;
+  $('#bed').classList.toggle('placing',!!placing);
+}
+
+function renderTray(){
+  const waiting=items.filter(i=>!i.placed);
+  const t=$('#tray');
+  t.hidden=!waiting.length;
+  const pl=placing&&find(placing);
+  $('#hint').textContent = pl&&!pl.placed ? `Tap the bed where the ${SPECIES[pl.species].name.toLowerCase()} should go. Escape cancels.` : '';
+  if(!waiting.length){t.innerHTML='';return}
+  t.innerHTML=`<h2>Waiting to be planted</h2><div class="trayrow">`+waiting.map(it=>{
+    const sp=SPECIES[it.species];
+    return `<article class="tcard" data-id="${it.id}">${sprigSVG(it,it.id===freshId)}
+      <div class="name">${sp.name}</div>
+      <div class="acts">
+        <button class="mini${placing===it.id?' on':''}" type="button" data-act="spot" aria-pressed="${placing===it.id}">Choose a spot</button>
+        <button class="mini" type="button" data-act="any">Anywhere</button>
+      </div></article>`}).join('')+`</div>`;
+}
+
+function renderSelbar(){
+  const it=sel&&find(sel);
+  $('#selbar').innerHTML = it
+    ? `<span><strong>${SPECIES[it.species].name}</strong> · ${VISITS[it.visit].tag} · ${dateFmt(it.ts)}</span>
+       <button class="mini" type="button" data-act="lift">Lift out</button><button class="mini" type="button" data-act="done">Done</button>`
+    : `<span>Drag a plant to move it. Select one to lift it back out.</span>`;
+}
+
+function renderGrid(){
+  const g=$('#grid');
+  if(!items.length){g.innerHTML='<p class="empty">Nothing grown yet.</p>';return}
+  g.innerHTML=[...items].sort((a,b)=>b.ts-a.ts).map(it=>{
+    const sp=SPECIES[it.species], v=VISITS[it.visit], rr=rng(it.seed+7);
+    const tilt=((rr()-.5)*1.6).toFixed(2), tt=((rr()-.5)*5).toFixed(1);
+    return `<article class="spec" data-id="${it.id}" style="--tilt:${tilt}deg;--tape-tilt:${tt}deg">
+      ${sprigSVG(it,it.id===freshId)}
+      <div class="cap"><span class="name">${sp.name}</span><span class="latin">${sp.latin}</span></div>
+      <div class="meta"><span class="tag" style="background:var(${v.col})">${v.tag}</span><span>${it.visit==='away'?`${dur(it.minutes)} away · ${dateFmt(it.ts)}`:`Pressed ${dateFmt(it.ts)}`}</span></div>
+    </article>`}).join('');
+}
+
+function renderStyles(){document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===style))}
+function renderViews(){renderStyles()}
+function renderStatus(){
+  const planted=items.filter(i=>i.placed).length;
+  $('#counts').innerHTML=`<span>Pressed sprigs: <b>${items.length}</b></span><span>Planted: <b>${planted}</b></span><span>Waiting: <b>${items.length-planted}</b></span>`;
+  $('#stat2').textContent=`${fmtTotal(getTotal())} offloaded`;
+}
+function renderAll(){renderTray();renderBed();renderSelbar();renderGrid();renderViews();renderStatus()}
+
+function renderControls(){
+  $('#visits').innerHTML=Object.entries(VISITS).filter(([k])=>k!=='away').map(([k,v])=>
+    `<button type="button" class="chip" data-v="${k}" aria-pressed="${k===visit}">${v.label}</button>`).join('');
+  renderPreview();
+}
+function renderPreview(){
+  const t=getTotal();
+  $('#total').textContent=fmtTotal(t);
+  $('#preview').innerHTML=sprigSVG({species:speciesFor(visit,nextSeed),seed:nextSeed,minutes:t,visit:'away',wash:VISITS[visit].col},false);
+}
+function eyebrow(){
+  const d=new Date(), h=d.getHours(), part=h<12?'morning':h<18?'afternoon':'evening';
+  $('#when').textContent=`${d.toLocaleDateString('en-GB',{weekday:'long'})} ${part}`;
+}
+
+/* ---------- events: stand-in panel ---------- */
+$('#visits').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  visit=b.dataset.v;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===visit));
+  renderPreview();
+});
+$('#press')?.addEventListener('click',()=>{
+  const item={id:'p'+Date.now(),visit,minutes,seed:nextSeed,ts:Date.now(),species:speciesFor(visit,nextSeed),placed:false};
+  items.unshift(item); freshId=item.id; save();
+  nextSeed=Math.floor(Math.random()*1e9);
+  renderAll(); renderPreview();
+  say(`Pressed into the garden: ${SPECIES[item.species].name}. It is waiting in the tray to be planted.`);
+  const el=document.querySelector(`.spec[data-id="${item.id}"]`);
+  if(el){const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});}
+});
+document.querySelectorAll('[data-style]').forEach(b=>b.addEventListener('click',()=>{style=b.dataset.style;try{localStorage.setItem('offload-garden-style',style)}catch(e){}renderAll()}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;renderViews()}));
+
+/* ---------- events: tray ---------- */
+$('#tray').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const id=b.closest('.tcard').dataset.id, act=b.dataset.act;
+  if(act==='any'){const p=autoSpot(find(id).seed);plant(id,p.x,p.y)}
+  if(act==='spot'){placing=placing===id?null:id;renderTray();renderBed()}
+});
+
+/* ---------- events: bed (drag, place, keys) ---------- */
+const bed=$('#bed');
+const toBed=e=>{const p=bed.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(bed.getScreenCTM().inverse())};
+let drag=null;
+bed.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.plant');
+  if(!g){
+    if(placing){const p=toBed(e);plant(placing,p.x,p.y)}
+    else if(sel){sel=null;renderBed();renderSelbar()}
+    return;
+  }
+  const it=find(g.dataset.id), p=toBed(e);
+  if(sel!==it.id){
+    sel=it.id;
+    document.querySelectorAll('.plant.sel').forEach(n=>n.classList.remove('sel'));
+    g.classList.add('sel'); renderSelbar();
+  }
+  drag={id:it.id,g,dx:it.x-p.x,dy:it.y-p.y};
+  g.setPointerCapture(e.pointerId); e.preventDefault();
+});
+bed.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  const p=toBed(e), it=find(drag.id), c=clampPt(p.x+drag.dx,p.y+drag.dy);
+  it.x=c.x; it.y=c.y;
+  drag.g.setAttribute('transform',tf(it));
+});
+const endDrag=()=>{if(!drag) return;drag=null;plantedId=null;save();renderBed()};
+bed.addEventListener('pointerup',endDrag);
+bed.addEventListener('pointercancel',endDrag);
+bed.addEventListener('keydown',e=>{
+  const g=e.target.closest('.plant'); if(!g) return;
+  const it=find(g.dataset.id), step=e.shiftKey?40:12;
+  const mv={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+  if(mv){
+    e.preventDefault();
+    const c=clampPt(it.x+mv[0],it.y+mv[1]); it.x=c.x; it.y=c.y;
+    g.setAttribute('transform',tf(it)); save();
+  }
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=it.id;renderBed();renderSelbar();
+    document.querySelector(`.plant[data-id="${it.id}"]`).focus()}
+});
+$('#selbar').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.act==='done'){sel=null;renderBed();renderSelbar()}
+  if(b.dataset.act==='lift'){const it=find(sel);it.placed=false;freshId=null;sel=null;save();renderAll();say(`${SPECIES[it.species].name} is waiting to be planted again.`)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&placing){placing=null;renderTray();renderBed()}});
+
+/* ---------- demo + reset ---------- */
+$('#demo').addEventListener('click',()=>{
+  const now=Date.now();
+  Object.keys(SPECIES).forEach((sp,i)=>{
+    const v=Object.keys(VISITS).find(k=>VISITS[k].species.includes(sp));
+    const len=VISITS[v].species.length, idx=VISITS[v].species.indexOf(sp);
+    let seed=Math.floor(Math.random()*1e6); seed=seed-(seed%len)+idx;
+    const it={id:'d'+now+i,visit:v,minutes:3+Math.floor(Math.random()*12),seed,ts:now-i*1000,species:sp,placed:false};
+    items.push(it); const p=autoSpot(seed); it.placed=true; it.x=p.x; it.y=p.y;
+  });
+  plantedId=null; save(); view='garden'; renderAll(); say('One of each herb has been planted.');
+});
+$('#clear').addEventListener('click',()=>{items=[];freshId=plantedId=sel=placing=null;save();renderAll();say('The garden is clear.')});
+
+/* ---------- time away: a sprig grows on its own while you're not here ---------- */
+const SEEN='offload-last-seen';
+const getSeen=()=>{try{return +localStorage.getItem(SEEN)||0}catch(e){return 0}};
+const setSeen=t=>{try{localStorage.setItem(SEEN,String(t))}catch(e){}};
+/* cumulative time offloaded: every away period adds to one running total */
+const TOT='offload-total-minutes';
+const getTotal=()=>{try{return +localStorage.getItem(TOT)||0}catch(e){return 0}};
+const addTotal=m=>{try{localStorage.setItem(TOT,String(getTotal()+m))}catch(e){}};
+function fmtTotal(m){m=Math.round(m);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),n=m%60;
+  return d?`${d} d ${h} h`:h?`${h} h ${n} min`:`${n} min`}
+function grewAway(mins, ts){
+  if(mins<10) return;
+  const seed=Math.floor(Math.random()*1e9), keys=Object.keys(SPECIES);
+  const wash=['--t-pause','--t-look','--t-dig','--t-tidy'][seed%4];
+  const item={id:'a'+ts,visit:'away',minutes:Math.round(mins),seed,ts,species:keys[seed%keys.length],placed:false,wash,size:mins>=180?0.12+0.88*Math.random():undefined};  /* over 3 h: size is pure chance */
+  items.unshift(item); freshId=item.id; save(); addTotal(item.minutes); renderAll(); renderPreview();
+  say(`Something grew while you were away: ${SPECIES[item.species].name}.`);
+}
+/* "away" = no input for AWAY_AFTER minutes (tab open or closed). The sprig is sized from the last input to the next one. */
+const AWAY_AFTER=10;
+let lastActive=getSeen()||Date.now();
+function active(){
+  const now=Date.now();
+  if(now-lastActive<1000) return;                      /* cheap guard: input fires constantly */
+  if((now-lastActive)/60000>=AWAY_AFTER) grewAway((now-lastActive)/60000, now);
+  lastActive=now; setSeen(now);
+}
+['pointerdown','pointermove','keydown','wheel','scroll','touchstart'].forEach(ev=>addEventListener(ev,active,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) active()});
+addEventListener('pagehide',()=>setSeen(lastActive));
+document.querySelectorAll('[data-away]').forEach(b=>b.addEventListener('click',()=>grewAway(+b.dataset.away,Date.now())));
+
+/* ---------- tab row: only My garden exists so far ---------- */
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{
+  if(b.getAttribute('aria-current')==='page') return;
+  say(`${b.dataset.label} isn’t built yet.`);
+}));
+
+document.querySelector('.navbtn[aria-current="page"]').scrollIntoView({inline:'center',block:'nearest'});  /* small screens: bring the active tab into view */
+
+eyebrow(); renderControls(); renderAll(); active();
+</script>
+</body>
+</html>
