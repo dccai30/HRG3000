@@ -200,6 +200,13 @@ optionsLink.addEventListener("click", (event) => {
   chrome.runtime.openOptionsPage();
 });
 
+document.querySelector("#garden").addEventListener("click", (event) => {
+  event.preventDefault();
+  chrome.tabs.create({
+    url: "file:///Users/w26021198/Developer/Liminal_Layer/main%20site%20media/garden_demo.html",
+  });
+});
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !Object.prototype.hasOwnProperty.call(changes, VAULT_STORAGE_KEY)) {
     return;
