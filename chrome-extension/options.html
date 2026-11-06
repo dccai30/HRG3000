@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bookmark Vault</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Bookmark Vault</p>
+      <h1 id="count">Reading the vault…</h1>
+      <p class="lede" id="lede">Pages kept in this browser profile.</p>
+      <p>
+        Saved pages stay on this computer, in this Chrome profile. Bookmark Vault
+        does not upload them and does not have an account. Removing the extension,
+        or clearing its stored data, empties the vault.
+      </p>
+      <h2>Ways to keep a page</h2>
+      <ul>
+        <li>Open the toolbar popup and choose “Keep this page”.</li>
+        <li>Right-click a web page and choose “Save page to vault”.</li>
+        <li>
+          Press Alt+Shift+V. If that shortcut is already taken, choose another at
+          chrome://extensions/shortcuts.
+        </li>
+      </ul>
+      <p class="note">
+        Only http and https addresses are stored. Chrome’s own pages, the new tab
+        page, and other internal addresses are declined.
+      </p>
+    </main>
+    <script src="vault.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
