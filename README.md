@@ -2,7 +2,7 @@
 
 ## Liminal garden
 
-A browser lawn for pages you choose to keep. The Chrome extension, UnderOverWhelm, stores a page’s title and address in that browser only. There is no account and no upload. A garden button opens a local lawn page.
+A browser garden that represents pages you choose to keep. The Chrome extension, UnderOverWhelm, stores a page’s title and address in that browser only. There is no account and no upload. A garden button opens a local lawn page.
 
 **chrome-extension** is that vault. Load the folder unpacked in Chrome. The garden button opens the local `garden_demo.html` on your machine.
 
