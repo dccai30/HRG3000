@@ -1,0 +1,28 @@
+{
+  "searches_user": [
+    {
+      "string_map_data": {
+        "Search": {
+          "value": "patagonia trail running",
+          "timestamp": 1718000000
+        }
+      }
+    },
+    {
+      "string_map_data": {
+        "Search": {
+          "value": "ableton lofi tips",
+          "timestamp": 1718100000
+        }
+      }
+    },
+    {
+      "string_map_data": {
+        "Search": {
+          "value": "raku pottery glaze",
+          "timestamp": 1718200000
+        }
+      }
+    }
+  ]
+}

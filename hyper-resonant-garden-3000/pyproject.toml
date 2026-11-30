@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyper-resonant-garden-3000"
+version = "0.1.0"
+description = "Analyse Instagram GDPR engagement exports and extract user interests with an LLM."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Liminal Layer" }]
+dependencies = [
+  "openai>=1.40.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+hrg3000 = "hrg3000.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["hrg3000*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
